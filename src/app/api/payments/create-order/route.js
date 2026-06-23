@@ -8,10 +8,7 @@ export async function POST(request) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { dueId } = await request.json();
@@ -19,7 +16,7 @@ export async function POST(request) {
     if (!dueId) {
       return NextResponse.json(
         { error: "Due ID is required." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -39,13 +36,13 @@ export async function POST(request) {
 
       WHERE pd.id = $1;
       `,
-      [dueId]
+      [dueId],
     );
 
     if (result.rows.length === 0) {
       return NextResponse.json(
         { error: "Payment due not found." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -54,7 +51,7 @@ export async function POST(request) {
     if (due.status === "PAID") {
       return NextResponse.json(
         { error: "This due has already been paid." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -78,7 +75,11 @@ export async function POST(request) {
       },
     });
   } catch (error) {
+    console.error("RAZORPAY CREATE ORDER ERROR");
     console.error(error);
+    console.error(error?.error);
+    console.error(error?.description);
+    console.error(error?.stack);
 
     return NextResponse.json(
       {
@@ -86,7 +87,7 @@ export async function POST(request) {
       },
       {
         status: 500,
-      }
+      },
     );
   }
 }

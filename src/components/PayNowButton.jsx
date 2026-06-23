@@ -13,7 +13,10 @@ export default function PayNowButton({ dueId }) {
         }),
       });
 
-      const data = await orderRes.json();
+      const text = await orderRes.text();
+      console.log("Create Order Response:", text);
+
+      const data = JSON.parse(text);
 
       if (!orderRes.ok) {
         alert(data.error || "Unable to create payment.");
@@ -43,29 +46,23 @@ export default function PayNowButton({ dueId }) {
         },
 
         handler: async function (response) {
-          const verifyRes = await fetch(
-            "/api/payments/verify",
-            {
-              method: "POST",
+          const verifyRes = await fetch("/api/payments/verify", {
+            method: "POST",
 
-              headers: {
-                "Content-Type": "application/json",
-              },
+            headers: {
+              "Content-Type": "application/json",
+            },
 
-              body: JSON.stringify({
-                dueId,
+            body: JSON.stringify({
+              dueId,
 
-                razorpay_order_id:
-                  response.razorpay_order_id,
+              razorpay_order_id: response.razorpay_order_id,
 
-                razorpay_payment_id:
-                  response.razorpay_payment_id,
+              razorpay_payment_id: response.razorpay_payment_id,
 
-                razorpay_signature:
-                  response.razorpay_signature,
-              }),
-            }
-          );
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
 
           const verify = await verifyRes.json();
 
@@ -77,14 +74,11 @@ export default function PayNowButton({ dueId }) {
           alert("Payment Successful!");
 
           window.location.href =
-            "/dashboard/payments/receipts/" +
-            verify.receiptId;
+            "/dashboard/payments/receipts/" + verify.receiptId;
         },
       };
 
-      const paymentObject = new window.Razorpay(
-        options
-      );
+      const paymentObject = new window.Razorpay(options);
 
       paymentObject.open();
     } catch (err) {
