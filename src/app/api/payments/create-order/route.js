@@ -75,15 +75,14 @@ export async function POST(request) {
       },
     });
   } catch (error) {
-    console.error("RAZORPAY CREATE ORDER ERROR");
+    console.error("========== CREATE ORDER ERROR ==========");
     console.error(error);
-    console.error(error?.error);
-    console.error(error?.description);
-    console.error(error?.stack);
 
     return NextResponse.json(
       {
-        error: "Unable to create Razorpay order.",
+        success: false,
+        message: error.message,
+        error,
       },
       {
         status: 500,
